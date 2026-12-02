@@ -1,27 +1,40 @@
+// Loader-independent code (config + logging). Modern targets compile these
+// sources directly; the legacy/ builds still consume it as a project dependency.
 plugins {
-    id 'java'
+    id 'java-library'
 }
-version = '1.0.0'
+
+version = '2.1.0'
 group = 'com.networkglitch'
+
 repositories {
     mavenCentral()
 }
 
-configurations {
-    compile.extendsFrom shadow
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
 dependencies {
-    implementation 'org.apache.logging.log4j:log4j-api:2.22.0'
-    implementation 'org.apache.logging.log4j:log4j-core:2.22.0'
+    // Provided by Minecraft at runtime.
+    compileOnly 'org.apache.logging.log4j:log4j-api:2.22.0'
+    compileOnly 'org.apache.logging.log4j:log4j-core:2.22.0'
+
+    testImplementation 'org.apache.logging.log4j:log4j-api:2.22.0'
+    testImplementation 'org.apache.logging.log4j:log4j-core:2.22.0'
+    testImplementation platform('org.junit:junit-bom:5.12.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
-jar {
-    manifest {
-        attributes([
-                "Specification-Title": "NetworkGlitch Common",
-                "Specification-Vendor": "www.networkglitch.com",
-                "Specification-Version": "2", // We are version 1 of ourselves
-                "Implementation-Title": project.name,
-                "Implementation-Vendor" :"networkglitch.com"
-        ])
-    }
+
+test {
+    useJUnitPlatform()
+    // Make sure the fix does not depend on the build machine's default charset.
+    systemProperty 'file.encoding', 'ISO-8859-1'
+    systemProperty 'stdout.encoding', 'UTF-8'
 }

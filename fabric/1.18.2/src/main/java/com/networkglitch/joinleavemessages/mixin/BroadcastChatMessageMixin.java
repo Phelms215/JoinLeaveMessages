@@ -21,7 +21,8 @@ public class BroadcastChatMessageMixin {
     void filterBroadCastMessages(Text message, MessageType type, UUID sender, CallbackInfo ci) {
         try {
             if (type != MessageType.SYSTEM || sender != Util.NIL_UUID) return;
-            String key = ((TranslatableText) message).getKey();
+            if (!(message instanceof TranslatableText translatable)) return;
+            String key = translatable.getKey();
             if (!Joinleavemessages.config.BlockMessage(key)) return;
             Logging.debug("Suppressing a join/leave message");
             ci.cancel();

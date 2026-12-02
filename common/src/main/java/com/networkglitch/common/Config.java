@@ -1,7 +1,12 @@
 package com.networkglitch.common;
 
 import java.io.*;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Properties;
@@ -10,15 +15,23 @@ public class Config {
     public static final String ModName = "joinleavemessages";
     public static final String ConfigLocation = "config/";
     private final Properties prop = new Properties();
+    private final Path configFile;
 
     public Config() {
+        this(Paths.get(ConfigLocation));
+    }
+
+    /**
+     * @param configDir directory holding joinleavemessages.properties (created with defaults if missing)
+     */
+    public Config(Path configDir) {
+        this.configFile = configDir.resolve(ModName + ".properties");
         try {
             LoadConfigFromFile();
             if (GetBool(Definitions.ConfigKeys.DEBUG)) Logging.EnableDebug();
         } catch (IOException e) {
             Logging.error("Unable to process config file");
-            Logging.info(e.getMessage());
-            Logging.info(e.getCause().toString());
+            Logging.info(String.valueOf(e.getMessage()));
             Logging.info(Arrays.toString(e.getStackTrace()));
         }
     }
@@ -121,42 +134,54 @@ public class Config {
     }
 
     private void LoadConfigFromFile() throws IOException {
-        try {
-            var file = new File(ConfigLocation + ModName + ".properties");
-            InputStream inputStream = new FileInputStream(file.getPath());
-            prop.load(inputStream);
-            inputStream.close();
-        } catch (FileNotFoundException exception) {
+        if (!Files.exists(configFile)) {
             LoadInternal();
             CopyInternal();
+            return;
+        }
+        LoadProperties(prop, Files.readAllBytes(configFile));
+    }
+
+    /**
+     * Load a .properties file as UTF-8 so non-Latin text (Korean, Japanese, Chinese, Cyrillic, ...) works.
+     * java.util.Properties#load(InputStream) always decodes ISO-8859-1, which garbled such text
+     * (https://github.com/Phelms215/JoinLeaveMessages/issues/1). Files that are not valid UTF-8
+     * (e.g. hand-saved in Latin-1 with a raw section sign) fall back to ISO-8859-1, and
+     * backslash-u escapes keep working either way.
+     */
+    static void LoadProperties(Properties target, byte[] bytes) throws IOException {
+        String text;
+        try {
+            text = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes))
+                    .toString();
+        } catch (CharacterCodingException notUtf8) {
+            Logging.info("Config file is not valid UTF-8, reading it as ISO-8859-1");
+            text = new String(bytes, StandardCharsets.ISO_8859_1);
+        }
+        if (!text.isEmpty() && text.charAt(0) == '\uFEFF') text = text.substring(1); // strip UTF-8 BOM
+        try (Reader reader = new StringReader(text)) {
+            target.load(reader);
         }
     }
 
     private void CopyInternal() {
-        try {
-
-            ClassLoader loader = Thread.currentThread().getContextClassLoader();
-            InputStream stream = loader.getResourceAsStream(ModName +".properties");
-            if (stream == null) throw new Exception();
-
-            Files.createDirectories(Paths.get(ConfigLocation));
-            File targetFile = new File(ConfigLocation + ModName + ".properties");
-            OutputStream outStream = new FileOutputStream(targetFile);
-            outStream.write(stream.readAllBytes());
-            stream.close();
-            outStream.close();
+        try (InputStream stream = Config.class.getClassLoader().getResourceAsStream(ModName + ".properties")) {
+            if (stream == null) throw new FileNotFoundException(ModName + ".properties");
+            Path parent = configFile.getParent();
+            if (parent != null) Files.createDirectories(parent);
+            Files.write(configFile, stream.readAllBytes());
         } catch (Exception exception) {
             Logging.info("Unable to copy config file from jar to folder");
         }
     }
 
     private void LoadInternal() {
-        try {
-            ClassLoader loader = Thread.currentThread().getContextClassLoader();
-            InputStream stream = loader.getResourceAsStream("joinleavemessages.properties");
-            if (stream == null) throw new Exception();
-            prop.load(stream);
-            stream.close();
+        try (InputStream stream = Config.class.getClassLoader().getResourceAsStream(ModName + ".properties")) {
+            if (stream == null) throw new FileNotFoundException(ModName + ".properties");
+            LoadProperties(prop, stream.readAllBytes());
         } catch (Exception exception) {
             Logging.info("Unable to find config file in resource folder of jar");
         }

@@ -31,6 +31,7 @@ public class PlayerJoinMixin {
 
     @Inject(at = @At("HEAD"), method = "onPlayerConnect(Lnet/minecraft/network/ClientConnection;Lnet/minecraft/server/network/ServerPlayerEntity;Lnet/minecraft/server/network/ConnectedClientData;)V")
     void newConnectionStart(ClientConnection connection, ServerPlayerEntity player, ConnectedClientData clientData, CallbackInfo ci) {
+        oldDisplayName = null;
         try {
             GameProfile gameProfile = player.getGameProfile();
             UserCache userCache = this.server.getUserCache();
