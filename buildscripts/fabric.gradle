@@ -1,0 +1,23 @@
+// Fabric target. Minecraft 1.x is obfuscated (remap to intermediary, Mojang
+// mappings in dev); Minecraft 26.x ships unobfuscated and needs no remapping.
+def obfuscated = project.minecraft_version.startsWith('1.')
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+apply from: rootProject.file('buildscripts/shared.gradle')
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    if (obfuscated) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    } else {
+        implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    }
+    // No Fabric API dependency: the mod only uses Fabric Loader and mixins.
+}
+
+loom {
+    if (obfuscated) mixin.defaultRefmapName = "${mod_id}.refmap.json"
+    runs {
+        server { server(); runDir 'run' }
+    }
+}

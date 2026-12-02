@@ -1,0 +1,14 @@
+// NeoForge target (ModDevGradle). NeoForge runs with Mojang names, so the
+// shared mixins need no refmap.
+apply plugin: 'net.neoforged.moddev'
+apply from: rootProject.file('buildscripts/shared.gradle')
+
+neoForge {
+    version = project.neoforge_version
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+    runs {
+        server { server(); gameDirectory = project.file('run') }
+    }
+}

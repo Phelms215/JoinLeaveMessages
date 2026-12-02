@@ -1,0 +1,54 @@
+// Settings shared by every Fabric and NeoForge target.
+def javaVersion = Integer.parseInt(project.java_version)
+
+base { archivesName = "${mod_id}-${project.parent.name}-${project.name}" }
+version = mod_version
+group = maven_group
+
+java {
+    // Java 17 targets are compiled with JDK 21 and --release 17.
+    toolchain.languageVersion = JavaLanguageVersion.of(Math.max(javaVersion, 21))
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaVersion
+}
+
+// Shared code: the loader-independent config (common/), the Mojang-mapped
+// mixins (modern/src/main) and the loader entry point (modern/<loader>).
+sourceSets.main {
+    java.srcDirs rootProject.file('common/src/main/java'),
+                  rootProject.file('modern/src/main/java'),
+                  rootProject.file("modern/src/names-${project.profile_api}/java"),
+                  rootProject.file("modern/${project.parent.name}/java")
+    resources.srcDirs rootProject.file('common/src/main/resources'),
+                      rootProject.file('modern/src/main/resources'),
+                      rootProject.file("modern/${project.parent.name}/resources")
+}
+
+def expandProps = [
+        mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_authors: mod_authors,
+        mod_license: mod_license, mod_description: mod_description,
+        source_url: source_url, issues_url: issues_url, homepage_url: homepage_url,
+        minecraft_range: project.minecraft_range,
+        fabric_loader_version: fabric_loader_version,
+        neoforge_version: project.findProperty('neoforge_version') ?: '',
+        mixin_compat: javaVersion >= 21 ? 'JAVA_21' : 'JAVA_17',
+]
+processResources {
+    inputs.properties expandProps
+    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml', '*.mixins.json']) {
+        expand expandProps
+    }
+}
+
+jar {
+    from(rootProject.file('LICENSE')) { rename { "${it}_${mod_id}" } }
+    manifest.attributes(
+            'Implementation-Title': mod_name,
+            'Implementation-Version': mod_version,
+            'Implementation-Vendor': mod_authors,
+    )
+}
