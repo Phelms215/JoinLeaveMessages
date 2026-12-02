@@ -59,6 +59,16 @@ jobs:
         with:
           name: jars
           path: jars
+      - name: Game versions, one per line
+        id: gv
+        env:
+          GV: ${{ matrix.game_versions }}
+        run: |
+          {
+            echo 'list<<GV_EOF'
+            echo "$GV" | tr ',' '\n'
+            echo 'GV_EOF'
+          } >> "$GITHUB_OUTPUT"
       - name: Upload ${{ matrix.loader }} ${{ matrix.minecraft }}
         # Kira-NT/mc-publish (formerly Kir-Antipov/mc-publish) v3.3.2, pinned by commit.
         uses: Kira-NT/mc-publish@c23376546a97f5ba7984e94445da359459b14419
@@ -72,7 +82,7 @@ jobs:
           version-type: ${{ github.event.release.prerelease && 'beta' || 'release' }}
           changelog: ${{ github.event.release.body }}
           loaders: ${{ matrix.loader }}
-          game-versions: ${{ matrix.game_versions }}
+          game-versions: ${{ steps.gv.outputs.list }}
           game-version-filter: none
           environment: server
           java: ${{ matrix.java }}
