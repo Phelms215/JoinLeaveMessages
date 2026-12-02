@@ -1,15 +1,11 @@
 package com.networkglitch.joinleavemessages.mixin;
 
-import com.mojang.authlib.GameProfile;
 import com.networkglitch.common.Definitions;
 import com.networkglitch.joinleavemessages.Joinleavemessages;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,36 +13,27 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+// NOTE: this mixin must NOT extend Player. Earlier versions did, and the
+// isSpectator()/isCreative() overrides that came with it were merged into
+// ServerPlayer, so every player was treated as non-spectator on the server
+// (no noclip in spectator mode, spectators blocking block placement, etc.).
+// See https://github.com/Phelms215/JoinLeaveMessages/issues/2
 @Mixin(ServerPlayer.class)
-public class PlayerLeaveMixin extends Player {
+public abstract class PlayerLeaveMixin {
 
     @Shadow @Final public MinecraftServer server;
-
-    public PlayerLeaveMixin(Level p_250508_, BlockPos p_250289_, float p_251702_, GameProfile p_252153_) {
-        super(p_250508_, p_250289_, p_251702_, p_252153_);
-    }
 
     @Inject(at = @At("HEAD"), method = "disconnect")
     private void PlayerDisconnectLog(CallbackInfo info) {
         Definitions.SendMessageResponse response;
-        response = Joinleavemessages.config.SendLeavingMessage(this.getGameProfile().getName());
+        response = Joinleavemessages.config.SendLeavingMessage(((ServerPlayer) (Object) this).getGameProfile().getName());
         if (!response.getSendMessage()) return;
         MutableComponent message;
         if (response.getTranslateKey() == null)
             message = Component.literal(response.getCustomMessage());
         else
-            message = Component.translatable(response.getTranslateKey(), new Object[]{this.getGameProfile().getName()});
+            message = Component.translatable(response.getTranslateKey(), new Object[]{((ServerPlayer) (Object) this).getGameProfile().getName()});
 
         Joinleavemessages.SendMessage(message, this.server);
-    }
-
-    @Override
-    public boolean isSpectator() {
-        return false;
-    }
-
-    @Override
-    public boolean isCreative() {
-        return false;
     }
 }

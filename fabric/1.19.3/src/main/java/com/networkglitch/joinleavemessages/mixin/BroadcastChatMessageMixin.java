@@ -16,7 +16,8 @@ public class BroadcastChatMessageMixin {
     @Inject(at = @At("HEAD"), method = "broadcast(Lnet/minecraft/text/Text;Z)V", cancellable = true)
     void filterBroadCastMessages(Text message, boolean overlay, CallbackInfo ci) {
         try {
-            String key = ((TranslatableTextContent) message.getContent()).getKey();
+            if (!(message.getContent() instanceof TranslatableTextContent translatable)) return;
+            String key = translatable.getKey();
             if (!Joinleavemessages.config.BlockMessage(key)) return;
             Logging.debug("Suppressing a join/leave message");
             ci.cancel();

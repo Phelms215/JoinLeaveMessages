@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.networkglitch.joinleavemessages.mixin",
+  "compatibilityLevel": "${mixin_compat}",
+  "server": [
+    "PlayerListMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

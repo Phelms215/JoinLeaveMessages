@@ -11,7 +11,7 @@ tasks.register("BuildFabric1202", Copy) {
     println("Attempting to build " + archivesBaseName + " version " + version + " for " + type + " - " + gameVersion)
     dependsOn type + ':' + gameVersion + ':build'
 
-    from type + '/' + gameVersion + '/build/libs/' + archivesBaseName + '-' + type + '-' + gameVersion + "-" + version + '.jar'
+    from '../' + type + '/' + gameVersion + '/build/libs/' + archivesBaseName + '-' + type + '-' + gameVersion + "-" + version + '.jar'
     into FinalHome
     doFirst {
         println("Attempting to copy " + archivesBaseName + " version " + version + " for " + type + " - " + gameVersion)
@@ -26,7 +26,7 @@ tasks.register("BuildForge1202", Copy) {
     println("Attempting to build " + archivesBaseName + " version " + version + " for " + type + " - " + gameVersion)
     dependsOn type + ':' + gameVersion + ':build'
 
-    from type + '/' + gameVersion + '/build/libs/' + archivesBaseName + '-' + type + '-' + gameVersion + "-"+ version + '.jar'
+    from '../' + type + '/' + gameVersion + '/build/libs/' + archivesBaseName + '-' + type + '-' + gameVersion + "-"+ version + '.jar'
     into FinalHome
     doFirst {
         println("Attempting to copy " + archivesBaseName + " version " + version + " for " + type + " - " + gameVersion)

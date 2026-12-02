@@ -11,7 +11,7 @@ remotes {
         host = test_server_host
         user = test_server_user
         port = test_server_port
-        identity = file(test_server_key)
+        if (test_server_key) identity = file(test_server_key)
         knownHosts = allowAnyHosts
     }
 }

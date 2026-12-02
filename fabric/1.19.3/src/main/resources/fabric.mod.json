@@ -8,8 +8,9 @@
     "PHELMS"
   ],
   "contact": {
-    "website": "www.networkglitch.com",
-    "repo": "https://github.com/Phelms215/JoinLeaveMessages"
+    "homepage": "https://modrinth.com/mod/joinleavemessages",
+    "sources": "https://github.com/Phelms215/JoinLeaveMessages",
+    "issues": "https://github.com/Phelms215/JoinLeaveMessages/issues"
   },
   "license": "MIT",
   "environment": "server",

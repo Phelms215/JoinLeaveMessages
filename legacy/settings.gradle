@@ -1,0 +1,35 @@
+pluginManagement {
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        maven {
+            name = 'MinecraftForge'
+            url = 'https://maven.minecraftforge.net/'
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+
+}
+rootProject.name = 'JoinLeaveMessages'
+// Legacy builds (Minecraft 1.18.2 - 1.20.2) with the original Gradle 8 / Loom 1.4 /
+// ForgeGradle 6 toolchain. Run from this directory: ./gradlew BuildAllMinecraft
+// The project sources still live in ../common, ../fabric/<version>, ../forge/<version>.
+include ':common'
+include ':fabric:1.20.2'
+include ':fabric:1.19.3'
+include ':fabric:1.18.2'
+include ':forge:1.20.2'
+include ':forge:1.19.3'
+include ':forge:1.18.2'
+
+project(':common').projectDir = file('../common')
+['fabric', 'forge'].each { loader ->
+    ['1.20.2', '1.19.3', '1.18.2'].each { mc ->
+        project(":$loader:$mc").projectDir = file("../$loader/$mc")
+    }
+}
+project(':fabric').projectDir = file('../fabric')
+project(':forge').projectDir = file('../forge')

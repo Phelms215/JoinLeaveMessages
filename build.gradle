@@ -1,38 +1,34 @@
-buildscript {
-    repositories {
-        mavenCentral()
-    }
-    dependencies {
-        gradleApi()
-    }
-}
 plugins {
-	id 'java'
-    id 'org.hidetake.ssh' version '2.11.2'
-} 
-apply plugin: 'java'
-version = "2.0.0"
-group = "com.networkglitch"
-ext {
-    custom_build_group = "Custom Builds"
-    custom_test_group = "Custom Tests"
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+    id 'net.neoforged.moddev' version "${moddev_version}" apply false
 }
 
-fileTree("buildscripts").files.forEach { thisFile ->
-    apply from : thisFile
+// Collected jars for every target end up in build/libs (see collectJars).
+def targets = subprojects.findAll { it.path.startsWith(':fabric:') || it.path.startsWith(':neoforge:') }
+
+configure(targets) {
+    apply from: rootProject.file("buildscripts/${project.parent.name}.gradle")
 }
 
-tasks.register("BuildAllMinecraft") {
-    group = custom_build_group
-    description = "Build this mod for all available minecraft versions listed in dependencies"
-    dependsOn Build1202, Build1193, Build1182
-    doLast {
-        println("All builds finished and should be in build/libs")
+tasks.register('collectJars', Copy) {
+    group = 'build'
+    description = 'Build every target and copy the release jars into build/libs'
+    targets.each { p ->
+        dependsOn "${p.path}:build"
+        from(p.layout.buildDirectory.dir('libs')) {
+            exclude '*-sources.jar', '*-dev.jar'
+        }
     }
+    into layout.buildDirectory.dir('libs')
 }
-tasks.register("BuildCommon") {
-    group = custom_build_group
-    description = "Build the common library used by all versions"
-    dependsOn ":common:build"
+
+tasks.register('modrinthMatrix') {
+    group = 'help'
+    description = 'Print one JSON line per target (loader, game versions, jar name) for the publish workflow'
+    def rows = targets.collect { p ->
+        [loader: p.parent.name, minecraft: p.name, java: p.java_version,
+         game_versions: p.modrinth_game_versions, jar: "${mod_id}-${p.parent.name}-${p.name}-${mod_version}.jar"]
+    }
+    doLast { rows.each { println groovy.json.JsonOutput.toJson(it) } }
 }
-tasks.withType(JavaCompile) {     options.compilerArgs += '-Xlint:-deprecation' }

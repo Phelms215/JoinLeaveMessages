@@ -34,6 +34,7 @@ public class PlayerJoinMixin {
 
     @Inject(at = @At("HEAD"), method = "placeNewPlayer(Lnet/minecraft/network/Connection;Lnet/minecraft/server/level/ServerPlayer;)V")
     void newConnectionStart(Connection thisConnection, ServerPlayer player, CallbackInfo ci) {
+        joinLeaveMessages$oldDisplayName = null;
         try {
             Optional<GameProfile> optional = this.server.getProfileCache().get(player.getGameProfile().getId());
             if (optional.isPresent())
