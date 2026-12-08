@@ -1,12 +1,24 @@
 # Builds every target and uploads each jar to Modrinth when a GitHub release is
-# published. Needs the repository secret MODRINTH_TOKEN (scopes: CREATE_VERSION,
-# WRITE_PROJECT). Version numbers on Modrinth are "<mod_version>+<loader>-<minecraft>",
-# e.g. 2.1.0+fabric-1.21.11; the release notes become the changelog of every version.
+# published, or only the Minecraft targets named when run by hand (workflow_dispatch,
+# with its own changelog). Needs the repository secret MODRINTH_TOKEN (scopes:
+# CREATE_VERSION, WRITE_PROJECT). Version numbers on Modrinth are
+# "<mod_version>+<loader>-<minecraft>", e.g. 2.1.0+fabric-1.21.11; the release notes
+# become the changelog of every version.
 name: Publish to Modrinth
 
 on:
   release:
     types: [published]
+  # Publishes only the named Minecraft targets, for adding a new Minecraft version without
+  # re-uploading every existing one (a release publishes them all).
+  workflow_dispatch:
+    inputs:
+      minecraft:
+        description: "Minecraft targets to publish, comma-separated (for example 26.4). Every loader built for them is uploaded."
+        required: true
+      changelog:
+        description: "Changelog for these versions"
+        required: true
 
 permissions:
   contents: read
@@ -34,8 +46,18 @@ jobs:
         run: ./gradlew --no-daemon :common:test collectJars
       - name: Work out the publish matrix
         id: matrix
+        env:
+          # Empty on a release (publish every target); the dispatch input otherwise.
+          ONLY: ${{ github.event.inputs.minecraft }}
         run: |
           ./gradlew --no-daemon -q modrinthMatrix | grep '^{' | jq -s -c '{include: .}' > matrix.json
+          if [ -n "$ONLY" ]; then
+            jq -c --arg only "$ONLY" \
+              '($only | split(",") | map(gsub("^ +| +$"; ""))) as $o | .include |= map(select(.minecraft as $m | $o | index($m) != null))' \
+              matrix.json > matrix.only.json
+            mv matrix.only.json matrix.json
+            test "$(jq '.include | length' matrix.json)" -gt 0 || { echo "no target matches '$ONLY'"; exit 1; }
+          fi
           cat matrix.json
           echo "matrix=$(cat matrix.json)" >> "$GITHUB_OUTPUT"
           echo "version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
@@ -80,7 +102,7 @@ jobs:
           name: JoinLeaveMessages ${{ needs.build.outputs.version }} (${{ matrix.loader == 'neoforge' && 'NeoForge' || 'Fabric' }} ${{ matrix.minecraft }})
           version: ${{ needs.build.outputs.version }}+${{ matrix.loader }}-${{ matrix.minecraft }}
           version-type: ${{ github.event.release.prerelease && 'beta' || 'release' }}
-          changelog: ${{ github.event.release.body }}
+          changelog: ${{ github.event.release.body || github.event.inputs.changelog }}
           loaders: ${{ matrix.loader }}
           game-versions: ${{ steps.gv.outputs.list }}
           game-version-filter: none

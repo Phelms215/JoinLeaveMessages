@@ -11,6 +11,7 @@ Issues: [GitHub issues](https://github.com/Phelms215/JoinLeaveMessages/issues)
 
 | Minecraft | Fabric | NeoForge | Forge |
 |---|---|---|---|
+| 26.4 | 2.1.0 | 2.1.0 | |
 | 26.3 | 2.1.0 | 2.1.0 | |
 | 26.2 | 2.1.0 | 2.1.0 | |
 | 26.1 - 26.1.2 | 2.1.0 | 2.1.0 | |

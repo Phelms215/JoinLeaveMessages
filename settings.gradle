@@ -19,9 +19,9 @@ include ':common'
 // One subproject per Minecraft version. Each target directory only holds a
 // gradle.properties with the versions; all sources are shared (see README "Building").
 // The 1.18.2 - 1.20.2 builds live in legacy/ (older Gradle / Loom / ForgeGradle).
-['1.20.4', '1.20.6', '1.21.1', '1.21.4', '1.21.8', '1.21.11', '26.1.2', '26.2', '26.3'].each {
+['1.20.4', '1.20.6', '1.21.1', '1.21.4', '1.21.8', '1.21.11', '26.1.2', '26.2', '26.3', '26.4'].each {
     include ":fabric:$it"
 }
-['1.21.1', '1.21.4', '1.21.8', '1.21.11', '26.1.2', '26.2', '26.3'].each {
+['1.21.1', '1.21.4', '1.21.8', '1.21.11', '26.1.2', '26.2', '26.3', '26.4'].each {
     include ":neoforge:$it"
 }
