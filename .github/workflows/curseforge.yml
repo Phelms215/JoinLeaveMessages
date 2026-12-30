@@ -1,0 +1,32 @@
+# Copies a version that's already on Modrinth to CurseForge, run by hand. publish.yml does
+# this by itself for new versions. Needs the repository secret CURSEFORGE_TOKEN for check and upload.
+name: Copy a version to CurseForge
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "list and check upload nothing"
+        type: choice
+        options: [list, check, upload]
+        default: list
+      version:
+        description: "Mod version, for example 2.1.0"
+        required: true
+      only:
+        description: "Only these Modrinth version numbers, comma-separated (empty: all of them)"
+
+permissions:
+  contents: read
+
+jobs:
+  curseforge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          VERSION: ${{ inputs.version }}
+          ONLY: ${{ inputs.only }}
+        run: python3 -I .github/scripts/curseforge.py "$MODE" "$VERSION" "$ONLY"
