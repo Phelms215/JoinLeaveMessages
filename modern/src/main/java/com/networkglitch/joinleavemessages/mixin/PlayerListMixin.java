@@ -5,7 +5,6 @@ import com.networkglitch.joinleavemessages.JoinLeaveMessages;
 import com.networkglitch.joinleavemessages.ProfileNames;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -36,6 +35,7 @@ public abstract class PlayerListMixin {
     private void joinleavemessages$beforeJoin(Connection connection, ServerPlayer player, CommonListenerCookie cookie, CallbackInfo ci) {
         joinleavemessages$previousName = null;
         try {
+            JoinLeaveMessages.beforeJoin();
             joinleavemessages$previousName = ProfileNames.cachedName(server, player);
         } catch (Exception e) {
             Logging.MixinException(e);
@@ -64,8 +64,7 @@ public abstract class PlayerListMixin {
 
     @Inject(method = "broadcastSystemMessage(Lnet/minecraft/network/chat/Component;Z)V", at = @At("HEAD"), cancellable = true)
     private void joinleavemessages$filterVanilla(Component message, boolean overlay, CallbackInfo ci) {
-        if (message.getContents() instanceof TranslatableContents translatable
-                && JoinLeaveMessages.shouldSuppress(translatable.getKey())) {
+        if (JoinLeaveMessages.shouldSuppress(message)) {
             Logging.debug("Suppressing a vanilla join/leave message");
             ci.cancel();
         }

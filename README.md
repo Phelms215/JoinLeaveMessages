@@ -11,21 +11,26 @@ Issues: [GitHub issues](https://github.com/Phelms215/JoinLeaveMessages/issues)
 
 | Minecraft | Fabric | NeoForge | Forge |
 |---|---|---|---|
-| 26.4 | 2.1.0 | 2.1.0 | |
-| 26.3 | 2.1.0 | 2.1.0 | |
-| 26.2 | 2.1.0 | 2.1.0 | |
-| 26.1 - 26.1.2 | 2.1.0 | 2.1.0 | |
-| 1.21.9 - 1.21.11 | 2.1.0 | 2.1.0 | |
-| 1.21.5 - 1.21.8 | 2.1.0 | 2.1.0 | |
-| 1.21.2 - 1.21.4 | 2.1.0 | 2.1.0 | |
-| 1.21 - 1.21.1 | 2.1.0 | 2.1.0 | |
-| 1.20.5 - 1.20.6 | 2.1.0 | | |
-| 1.20.3 - 1.20.4 | 2.1.0 | | |
+| 26.4 | 2.2.0 | 2.2.0 | |
+| 26.3 | 2.2.0 | 2.2.0 | |
+| 26.2 | 2.2.0 | 2.2.0 | |
+| 26.1 - 26.1.2 | 2.2.0 | 2.2.0 | |
+| 1.21.9 - 1.21.11 | 2.2.0 | 2.2.0 | |
+| 1.21.5 - 1.21.8 | 2.2.0 | 2.2.0 | |
+| 1.21.2 - 1.21.4 | 2.2.0 | 2.2.0 | |
+| 1.21 - 1.21.1 | 2.2.0 | 2.2.0 | |
+| 1.20.5 - 1.20.6 | 2.2.0 | | |
+| 1.20.3 - 1.20.4 | 2.2.0 | | |
 | 1.20.2 | 2.0.1 (legacy) | | 2.0.1 (legacy) |
 | 1.19.3 - 1.20.1 | 2.0.1 (legacy) | | 2.0.1 (legacy) |
 | 1.18.2 | 2.0.1 (legacy) | | 2.0.1 (legacy) |
 
 The Fabric builds no longer need Fabric API.
+
+#### Vanished players
+Works with [Vanish](https://modrinth.com/mod/vanish) on Fabric and [Vanishmod](https://modrinth.com/mod/vanishmod)
+on NeoForge. When a vanished player joins or leaves, only players who can see them get the message. When someone
+vanishes or comes back, everyone gets your normal leave or join message, if you have those turned on.
 
 #### Configuration File:</strong> Location At config/joinleavemessages.properties
 ```
