@@ -3,8 +3,9 @@
 # with its own changelog). Needs the repository secret MODRINTH_TOKEN (scopes:
 # CREATE_VERSION, WRITE_PROJECT). Version numbers on Modrinth are
 # "<mod_version>+<loader>-<minecraft>", e.g. 2.1.0+fabric-1.21.11; the release notes
-# become the changelog of every version.
-name: Publish to Modrinth
+# become the changelog of every version. The same files then go to CurseForge, if the
+# repository secret CURSEFORGE_TOKEN is set.
+name: Publish to Modrinth and CurseForge
 
 on:
   release:
@@ -112,6 +113,21 @@ jobs:
           retry-attempts: 3
           retry-delay: 10000
           fail-mode: fail
+
+  curseforge:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Copy the new versions from Modrinth to CurseForge
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          MATRIX: ${{ needs.build.outputs.matrix }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if [ -z "$CURSEFORGE_TOKEN" ]; then echo "No CURSEFORGE_TOKEN, nothing sent to CurseForge"; exit 0; fi
+          only=$(jq -r --arg v "$VERSION" '[.include[] | "\($v)+\(.loader)-\(.minecraft)"] | join(",")' <<< "$MATRIX")
+          python3 -I .github/scripts/curseforge.py upload "$VERSION" "$only"
 
   project-links:
     # Points the Modrinth "Source" and "Issues" links at this repository
